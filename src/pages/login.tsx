@@ -1,25 +1,33 @@
-import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Cloud, Mail, Lock } from "lucide-react";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+
+// 1. ZOD - As regras do login
+const loginSchema = z.object({
+  email: z.string().email("Email inválido"),
+  password: z.string().min(6, "Palavra-passe tem que ter 6 letras"),
+});
+
+type LoginData = z.infer<typeof loginSchema>;
 
 function Login() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState<string>("");
-  const [password, setPassword] = useState<string>("");
 
-  // Aqui o 'e' agora tem tipo - era este o erro
-  function handleLogin(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  // 2. HOOK FORM - Liga o Zod
+  const { register, handleSubmit, formState: { errors } } = useForm<LoginData>({
+    resolver: zodResolver(loginSchema),
+  });
 
-    if (!email || !password) return;
-
-    // Navegação temporária para testar o Front-end.
+  // 3. Se passar, vem para aqui
+  function handleLogin(data: LoginData) {
+    console.log(data);
     navigate("/dashboard");
   }
 
   return (
     <main className="min-h-screen bg-[#0c0d12] flex items-center justify-center p-5">
-
       <div className="w-full max-w-md bg-[#191a20] border border-gray-800 rounded-2xl p-8 shadow-2xl">
 
         <div className="flex justify-center items-center gap-2 mb-8">
@@ -29,15 +37,12 @@ function Login() {
           </h1>
         </div>
 
-        <h2 className="text-2xl font-bold mb-2 text-center">
-          Bem-vindo de volta!
-        </h2>
-
+        <h2 className="text-2xl font-bold mb-2 text-center">Bem-vindo de volta!</h2>
         <p className="text-gray-400 text-center mb-8">
           Entre na sua conta para aceder aos seus ficheiros.
         </p>
 
-        <form onSubmit={handleLogin} className="space-y-5">
+        <form onSubmit={handleSubmit(handleLogin)} className="space-y-5">
 
           <div>
             <label className="text-sm text-gray-300">E-mail</label>
@@ -46,12 +51,11 @@ function Login() {
               <input
                 type="email"
                 placeholder="seuemail@gmail.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                {...register("email")}
                 className="w-full bg-transparent py-3 outline-none text-white"
-                required
               />
             </div>
+            {errors.email && <p className="text-red-400 text-sm mt-1">{errors.email.message}</p>}
           </div>
 
           <div>
@@ -61,18 +65,15 @@ function Login() {
               <input
                 type="password"
                 placeholder="A sua palavra-passe"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                {...register("password")}
                 className="w-full bg-transparent py-3 outline-none text-white"
-                required
               />
             </div>
+            {errors.password && <p className="text-red-400 text-sm mt-1">{errors.password.message}</p>}
           </div>
 
           <div className="text-center">
-            <a href="#" className="text-blue-400 text-sm ">
-              Esqueceu a palavra-passe?
-            </a>
+            <a href="#" className="text-blue-400 text-sm">Esqueceu a palavra-passe?</a>
           </div>
 
           <button
@@ -86,9 +87,7 @@ function Login() {
 
         <p className="text-center text-gray-400 mt-7">
           Ainda não tens conta?
-          <Link to="/cadastro" className="text-blue-400 ml-1">
-            Criar conta
-          </Link>
+          <Link to="/cadastro" className="text-blue-400 ml-1">Criar conta</Link>
         </p>
 
       </div>

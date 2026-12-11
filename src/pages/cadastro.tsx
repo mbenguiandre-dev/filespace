@@ -1,49 +1,39 @@
-import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Cloud, User, Mail, Lock } from "lucide-react";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 
-// 1. Tipo do formulário - isto é o que faltava para ser TSX
-type FormData = {
-  name: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-};
+// 1. ZOD - As regras
+const cadastroSchema = z.object({
+  name: z.string().min(3, "Nome muito curto"),
+  email: z.string().email("Email inválido"),
+  password: z.string().min(6, "Palavra-passe tem que ter 6 letras"),
+  confirmPassword: z.string(),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "As palavras-passe não coincidem!",
+  path: ["confirmPassword"], // mostra o erro no confirmar
+});
 
-function  Cadastro() {
+type FormData = z.infer<typeof cadastroSchema>;
+
+function Cadastro() {
   const navigate = useNavigate();
 
-  const [form, setForm] = useState<FormData>({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
+  // 2. HOOK FORM - Liga o Zod no formulário
+  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
+    resolver: zodResolver(cadastroSchema),
   });
 
-  // 2. Aqui o 'e' agora tem tipo
-  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
-  }
-
-  // 3. Aqui o 'e' do formulário também tem tipo
-  function handleRegister(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    if (form.password !== form.confirmPassword) {
-      alert("As palavras-passe não coincidem!");
-      return;
-    }
-
+  // 3. Se passar na validação, vem para aqui
+  function handleRegister(data: FormData) {
+    console.log(data);
     // Cadastro demonstrativo, sem ligação ao servidor.
     navigate("/");
   }
 
   return (
     <main className="min-h-screen bg-[#0c0d12] flex items-center justify-center p-5">
-
       <div className="w-full max-w-md bg-[#191a20] border border-gray-800 rounded-2xl p-8 shadow-2xl">
 
         <div className="flex justify-center items-center gap-2 mb-6">
@@ -53,15 +43,12 @@ function  Cadastro() {
           </h1>
         </div>
 
-        <h2 className="text-2xl font-bold text-center mb-2">
-          Criar uma conta
-        </h2>
-
+        <h2 className="text-2xl font-bold text-center mb-2">Criar uma conta</h2>
         <p className="text-gray-400 text-center mb-7">
           Comece a guardar os seus ficheiros com segurança.
         </p>
 
-        <form onSubmit={handleRegister} className="space-y-4">
+        <form onSubmit={handleSubmit(handleRegister)} className="space-y-4">
 
           {[
             { name: "name", label: "Nome completo", placeholder: "Seu nome", icon: User, type: "text" },
@@ -70,28 +57,24 @@ function  Cadastro() {
             { name: "confirmPassword", label: "Confirmar palavra-passe", placeholder: "Repetir palavra-passe", icon: Lock, type: "password" },
           ].map((field) => {
             const Icon = field.icon;
-            // Diz ao TSX que field.name é uma das chaves do formulário
             const fieldName = field.name as keyof FormData;
 
             return (
               <div key={field.name}>
-                <label className="text-sm text-gray-300">
-                  {field.label}
-                </label>
+                <label className="text-sm text-gray-300">{field.label}</label>
 
                 <div className="flex items-center gap-3 bg-[#101116] border border-gray-700 rounded-lg px-4 mt-2">
                   <Icon size={18} className="text-gray-400" />
-
                   <input
                     type={field.type}
-                    name={field.name}
                     placeholder={field.placeholder}
-                    value={form[fieldName]}
-                    onChange={handleChange}
+                    {...register(fieldName)}
                     className="w-full bg-transparent py-3 outline-none text-white"
-                    required
                   />
                 </div>
+                {errors[fieldName] && (
+                  <p className="text-red-400 text-sm mt-1">{errors[fieldName]?.message}</p>
+                )}
               </div>
             );
           })}
@@ -107,9 +90,7 @@ function  Cadastro() {
 
         <p className="text-center text-gray-400 mt-6">
           Já tens uma conta?
-          <Link to="/" className="text-blue-400 ml-1">
-            Entrar
-          </Link>
+          <Link to="/" className="text-blue-400 ml-1">Entrar</Link>
         </p>
 
       </div>

@@ -3,7 +3,7 @@ import Sidebar from "../components/siderbar";
 import Header from "../components/header";
 import FileCard from "../components/filecard";
 
-// 1. Tipo do ficheiro - isto é o que faltava para ser TSX
+
 type FileItem = {
   id: string | number;
   name: string;
