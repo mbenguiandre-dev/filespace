@@ -1,8 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./pages/login";
-import  Cadastro from "./pages/cadastro";
+import Cadastro from "./pages/cadastro";
 import Dashboard from "./pages/dashboard";
+
 function App() {
   return (
     <BrowserRouter>

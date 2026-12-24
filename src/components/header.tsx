@@ -49,8 +49,8 @@ function Header({ search, setSearch, onUpload }: HeaderProps) {
           <SlidersHorizontal size={23} />
         </button>
 
-        <div className="  size-1.5 text-white w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center font-bold">
-          Mbengui
+        <div className=" font-si text-white w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center font-bold">
+          André
         </div>
 
       </div>

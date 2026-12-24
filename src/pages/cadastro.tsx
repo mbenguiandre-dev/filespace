@@ -3,6 +3,7 @@ import { Cloud, User, Mail, Lock } from "lucide-react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { registerUser } from "../services/authService";
 
 // 1. ZOD - As regras
 const cadastroSchema = z.object({
@@ -12,7 +13,7 @@ const cadastroSchema = z.object({
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "As palavras-passe não coincidem!",
-  path: ["confirmPassword"], // mostra o erro no confirmar
+  path: ["confirmPassword"],
 });
 
 type FormData = z.infer<typeof cadastroSchema>;
@@ -20,16 +21,30 @@ type FormData = z.infer<typeof cadastroSchema>;
 function Cadastro() {
   const navigate = useNavigate();
 
-  // 2. HOOK FORM - Liga o Zod no formulário
-  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
+  // 2. React Hook Form
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormData>({
     resolver: zodResolver(cadastroSchema),
   });
 
-  // 3. Se passar na validação, vem para aqui
-  function handleRegister(data: FormData) {
-    console.log(data);
-    // Cadastro demonstrativo, sem ligação ao servidor.
-    navigate("/");
+  // 3. Enviar dados para o backend
+  async function handleRegister(data: FormData) {
+    try {
+      const response = await registerUser({
+        name: data.name,
+        email: data.email,
+        password: data.password,
+      });
+
+      console.log("Cadastro realizado:", response);
+
+      navigate("/");
+    } catch (error) {
+      console.error("Erro ao cadastrar:", error);
+    }
   }
 
   return (
@@ -44,6 +59,7 @@ function Cadastro() {
         </div>
 
         <h2 className="text-2xl font-bold text-center mb-2">Criar uma conta</h2>
+
         <p className="text-gray-400 text-center mb-7">
           Comece a guardar os seus ficheiros com segurança.
         </p>
@@ -65,6 +81,7 @@ function Cadastro() {
 
                 <div className="flex items-center gap-3 bg-[#101116] border border-gray-700 rounded-lg px-4 mt-2">
                   <Icon size={18} className="text-gray-400" />
+
                   <input
                     type={field.type}
                     placeholder={field.placeholder}
@@ -72,8 +89,11 @@ function Cadastro() {
                     className="w-full bg-transparent py-3 outline-none text-white"
                   />
                 </div>
+
                 {errors[fieldName] && (
-                  <p className="text-red-400 text-sm mt-1">{errors[fieldName]?.message}</p>
+                  <p className="text-red-400 text-sm mt-1">
+                    {errors[fieldName]?.message}
+                  </p>
                 )}
               </div>
             );

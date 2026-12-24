@@ -1,7 +1,7 @@
 import { MoreHorizontal, Image, FileText, Video } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-// 1. Tipo do ficheiro - tem de ser igual ao do Dashboard.tsx
+
 type FileItem = {
   id: string | number;
   name: string;
